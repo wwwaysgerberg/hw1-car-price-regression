@@ -28,12 +28,12 @@ def predict(frame, bundle):
 
 
 st.title('Оценка стоимости автомобиля')
-st.caption('Учебная модель по объявлениям. Цена выражена в индийских рупиях (INR).')
+st.caption('Учебная модель, цена в индийских рупиях (INR)')
 try:
     bundle = load_bundle()
     data = load_data()
 except FileNotFoundError:
-    st.error('Сначала выполните ноутбук, чтобы создать модель и данные для графиков.')
+    st.error('Выполните ноутбук для создания модели и данных графиков')
     st.stop()
 st.caption(f"Модель: {bundle['model_name']}. Средний R² на кросс-валидации: {bundle['cv_r2']:.3f}")
 tab_predict, tab_eda, tab_weights = st.tabs(['Прогноз', 'Анализ данных', 'Коэффициенты'])
@@ -46,7 +46,7 @@ with tab_predict:
                 year = st.number_input('Год выпуска', 1900, 2100, 2015)
                 km = st.number_input('Пробег, км', 0, 10000000, 50000, step=1000)
                 mileage = st.number_input('Пробег на единицу топлива, kmpl / km/kg', 0.1, 150.0, 20.0)
-                engine = st.number_input('Объём двигателя, cc', 1, 20000, 1200)
+                engine = st.number_input('Объем двигателя, cc', 1, 20000, 1200)
                 power = st.number_input('Мощность, bhp', 0.1, 3000.0, 80.0)
             with right:
                 seats = st.selectbox('Число мест', sorted(data['seats'].unique()), index=sorted(data['seats'].unique()).index(5))
@@ -60,9 +60,9 @@ with tab_predict:
             value = float(predict(frame, bundle)[0])
             st.metric('Оценка цены, INR', f'{value:,.0f}')
             if value < 0:
-                st.warning('Модель дала отрицательную цену: для этого сочетания признаков оценка ненадёжна.')
+                st.warning('Получена отрицательная цена, оценка ненадежна')
     else:
-        st.write('Загрузите CSV со столбцами как в примере. Допускаются исходные строки с единицами измерения и числовые значения. Пропуски заполняются по обучающей выборке.')
+        st.write('Загрузите CSV по примеру. Допускаются числа и строки с единицами измерения, пропуски заполнит модель')
         st.download_button('Скачать пример CSV', (BASE / 'example_input.csv').read_bytes(), 'example_input.csv', 'text/csv')
         uploaded = st.file_uploader('CSV с признаками', type=['csv'])
         if uploaded is not None:
@@ -75,11 +75,11 @@ with tab_predict:
                 st.dataframe(result, use_container_width=True)
                 st.download_button('Скачать прогнозы', result.to_csv(index=False).encode('utf-8'), 'predictions.csv', 'text/csv')
                 if (result['predicted_price'] < 0).any():
-                    st.warning('Есть отрицательные прогнозы. Эти объекты требуют отдельной проверки.')
+                    st.warning('Есть отрицательные прогнозы, проверьте эти объекты')
             except (ValueError, TypeError, pd.errors.ParserError) as error:
                 st.error(str(error))
 with tab_eda:
-    st.write(f'В очищенной обучающей выборке {len(data)} автомобилей.')
+    st.write(f'В очищенной обучающей выборке {len(data)} автомобилей')
     fig, axes = plt.subplots(1, 2, figsize=(12, 4))
     sns.histplot(np.log1p(data['selling_price']), bins=40, ax=axes[0])
     axes[0].set(xlabel='log(1 + price)', title='Price distribution')
@@ -99,5 +99,5 @@ with tab_weights:
     weights = weights.sort_values('Коэффициент', key=abs, ascending=False)
     st.bar_chart(weights.set_index('Признак'))
     st.dataframe(weights, use_container_width=True)
-    st.write('Числовые признаки стандартизованы. Их коэффициент соответствует одному стандартному отклонению. Коэффициенты OneHot-признаков показывают отличие от базовой категории. Эти величины нельзя напрямую сравнивать как универсальную важность признаков.')
-    st.write('Линейная модель может ошибаться на редких и дорогих автомобилях. Неизвестные категории кодируются нулями; интервалы неопределённости не рассчитываются.')
+    st.write('Числовой коэффициент показывает эффект одного стандартного отклонения, OneHot - отличие от базовой категории. Напрямую сравнивать их важность нельзя')
+    st.write('На редких и дорогих машинах возможны большие ошибки. Неизвестные категории кодируются нулями, интервалы неопределенности не рассчитываются')
