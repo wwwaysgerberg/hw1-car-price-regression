@@ -1,0 +1,28 @@
+{
+  "selected_model": "Ridge_categories",
+  "cv_r2": 0.651906171249229,
+  "best_business_test": "Ridge_categories",
+  "parameters": {
+    "Lasso_CV": {
+      "model__alpha": 1000.0
+    },
+    "ElasticNet_CV": {
+      "model__alpha": 0.1,
+      "model__l1_ratio": 0.5
+    },
+    "Ridge_categories": {
+      "model__alpha": 0.001
+    }
+  },
+  "cv_scores": {
+    "Lasso_CV": 0.5886142002010203,
+    "ElasticNet_CV": 0.5894219290569052,
+    "Ridge_categories": 0.651906171249229
+  },
+  "least_correlated": "('year', 'engine')",
+  "least_correlation": 0.00281899537820299,
+  "strongest_pair": "('engine', 'max_power')",
+  "strongest_correlation": 0.6811168062913215,
+  "year_km": -0.36896578600117047,
+  "most_informative": "max_power"
+}
